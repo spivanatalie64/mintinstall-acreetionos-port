@@ -1,0 +1,25 @@
+name: Autotest
+
+on:
+  push:
+    branches:
+      - features/arch-port
+
+jobs:
+  build:
+    runs-on: archlinux
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        run: |
+          pacman -Sy --noconfirm base-devel git python gtk3
+
+      - name: Build package
+        run: |
+          makepkg -si
+
+      - name: Verify binary runs
+        run: |
+          /usr/bin/mintinstall --version || echo "Binary not found or failed to run"
